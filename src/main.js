@@ -81,6 +81,12 @@ import {
     triggerDesignerPrintSystem,
     adjustDesignerQty
 } from './modules/designer.js';
+import {
+    initScaleTab,
+    renderScalePreview,
+    printScaleDirectBT,
+    printScaleSystem
+} from './modules/scaleLabel.js';
 import { 
     connectBluetoothPrinter, 
     connectSerialPrinter,
@@ -112,14 +118,16 @@ window.showToast = showToast;
 window.switchTab = switchTab;
 window.adjustQty = adjustQty;
 window.updatePreview = updatePreview;
-window.applyPreset = (w, h) => { applyPreset(w, h, updatePreview); renderDesignerPreview(); };
-window.saveSettings = () => { saveSettings(updatePreview); renderDesignerPreview(); };
-window.syncMarginInputs = (type, val) => { syncMarginInputs(type, val, updatePreview); renderDesignerPreview(); };
-window.syncSpacingInputs = (type, val) => { syncSpacingInputs(type, val, updatePreview); renderDesignerPreview(); };
-window.syncGapInput = (val) => { syncGapInput(val, updatePreview); renderDesignerPreview(); };
-window.syncFeedOffsetInput = (val) => { syncFeedOffsetInput(val, updatePreview); renderDesignerPreview(); };
-window.setFeedMode = (mode) => { setFeedMode(mode, updatePreview); renderDesignerPreview(); };
-window.setVerticalAlign = (align) => { setVerticalAlign(align, updatePreview); renderDesignerPreview(); };
+window.applyPreset = (w, h) => { applyPreset(w, h, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.saveSettings = () => { saveSettings(updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.syncMarginInputs = (type, val) => { syncMarginInputs(type, val, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.syncSpacingInputs = (type, val) => { syncSpacingInputs(type, val, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.syncGapInput = (val) => { syncGapInput(val, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.syncFeedOffsetInput = (val) => { syncFeedOffsetInput(val, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.setFeedMode = (mode) => { setFeedMode(mode, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.setVerticalAlign = (align) => { setVerticalAlign(align, updatePreview); renderDesignerPreview(); renderScalePreview(); };
+window.printScaleDirectBT = printScaleDirectBT;
+window.printScaleSystem = printScaleSystem;
 window.feedOneLabelBluetooth = feedOneLabelBluetooth;
 window.triggerPrintSystem = triggerPrintSystem;
 window.downloadLabelImage = downloadLabelImage;
@@ -302,6 +310,10 @@ export function switchTab(tabName) {
     } else if (tabName === 'designer') {
         renderDesignerPreview();
         updateDynamicButtons();
+    } else if (tabName === 'scale') {
+        renderScalePreview();
+        updateDynamicButtons();
+        setTimeout(() => document.getElementById('scale-weight-input')?.focus(), 80);
     } else {
         updateDynamicButtons();
     }
@@ -446,11 +458,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const initialTab = window.location.hash ? window.location.hash.replace('#', '') : 'single';
-    if (['single', 'batch', 'designer', 'settings'].includes(initialTab)) {
+    if (['single', 'batch', 'designer', 'scale', 'settings'].includes(initialTab)) {
         switchTab(initialTab);
     } else {
         updatePreview();
     }
+
+    // Inicializar Balanza
+    initScaleTab();
 
     // Inicializar Diseñador & Logo
     loadDesignerConfig();

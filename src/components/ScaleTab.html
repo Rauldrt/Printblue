@@ -1,0 +1,156 @@
+<!-- SECCIÓN 4: ETIQUETA RÁPIDA DE BALANZA (EAN-13 Pesable) -->
+<div id="tab-scale" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-8 pb-24 lg:pb-0">
+    <!-- Columna Izquierda: Ingreso Rápido -->
+    <div class="lg:col-span-6 space-y-5">
+        <div class="m3-card p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-indigo-600"></i>
+                        <span>Etiqueta Rápida de Balanza</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ingresá el kilaje y presioná <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-bold">Enter</kbd> para imprimir directo.</p>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">EAN-13</span>
+            </div>
+
+            <div>
+                <label for="scale-product-select" class="block text-xs font-semibold text-slate-700 mb-1">Producto</label>
+                <select id="scale-product-select" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+
+            <div>
+                <label for="scale-weight-input" class="block text-xs font-semibold text-slate-700 mb-1">Peso (kg)</label>
+                <input
+                    id="scale-weight-input"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="0.105"
+                    autocomplete="off"
+                    class="w-full px-4 py-3.5 text-3xl font-extrabold text-center tracking-wider bg-slate-50 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+                />
+                <div class="flex justify-between text-xs text-slate-500 mt-1.5">
+                    <span>Ej: 0.105 (105 gramos)</span>
+                    <span id="scale-grams-hint" class="font-semibold text-slate-700">0 g</span>
+                </div>
+            </div>
+
+            <div id="scale-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">Importe calculado</div>
+                    <div id="scale-unit-price-display" class="text-xs text-slate-600 font-semibold mt-0.5">$/kg: —</div>
+                </div>
+                <div id="scale-total-display" class="text-2xl sm:text-3xl font-black text-slate-900">$ 0,00</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                    type="button"
+                    id="scale-btn-print-bt"
+                    onclick="printScaleDirectBT()"
+                    disabled
+                    class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition"
+                >
+                    <i class="fa-brands fa-bluetooth-b"></i>
+                    <span>Imprimir Directo (Enter)</span>
+                </button>
+                <button
+                    type="button"
+                    id="scale-btn-print-sys"
+                    onclick="printScaleSystem()"
+                    disabled
+                    class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 border border-slate-300 font-semibold text-sm flex items-center justify-center gap-2 transition"
+                >
+                    <i class="fa-solid fa-print"></i>
+                    <span>Imprimir (Sistema)</span>
+                </button>
+            </div>
+
+            <!-- Configuración de Productos de Balanza -->
+            <details class="border-t border-slate-200 pt-3">
+                <summary class="cursor-pointer text-xs font-bold text-slate-700 hover:text-indigo-600 select-none flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configurar productos, PLU y precios por kg</span>
+                </summary>
+                <div class="mt-3 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="scale-cfg-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre en etiqueta</label>
+                            <input id="scale-cfg-name" type="text" maxlength="32" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                        </div>
+                        <div>
+                            <label for="scale-cfg-plu" class="block text-[11px] font-semibold text-slate-600 mb-1">PLU (5 dígitos)</label>
+                            <input id="scale-cfg-plu" type="text" maxlength="5" inputmode="numeric" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="scale-cfg-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Precio por kg ($)</label>
+                            <input id="scale-cfg-price" type="text" inputmode="decimal" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                        </div>
+                        <div>
+                            <label for="scale-cfg-prefix" class="block text-[11px] font-semibold text-slate-600 mb-1">Prefijo EAN-13 (2 dígitos)</label>
+                            <input id="scale-cfg-prefix" type="text" maxlength="2" inputmode="numeric" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="scale-save-product-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">Guardar cambios</button>
+                        <button type="button" id="scale-new-product-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+ Nuevo producto</button>
+                        <button type="button" id="scale-delete-product-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 disabled:opacity-40">Eliminar</button>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Vista Previa Térmica -->
+    <div class="lg:col-span-6">
+        <div class="m3-card p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Vista Previa de Etiqueta</h3>
+                <span id="scale-size-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">55 x 44 mm</span>
+            </div>
+
+            <div class="bg-slate-200/80 rounded-2xl p-6 flex items-center justify-center min-h-[260px] overflow-auto">
+                <div id="scale-ticket-preview" class="thermal-paper label-preview-shadow bg-white text-black flex flex-col justify-between overflow-hidden" style="width: 55mm; height: 44mm; padding: 2mm 2.5mm;">
+                    <div id="scale-lbl-name" class="text-center font-extrabold uppercase leading-tight truncate" style="font-size: 11pt;">CLAVO OLOR SUELTO</div>
+
+                    <div class="flex justify-between items-end" style="font-size: 7pt; margin-top: 1mm;">
+                        <div>
+                            <div class="text-[6.5pt]">FECHA</div>
+                            <div id="scale-lbl-date" class="font-bold" style="font-size: 9pt;">27/11/26</div>
+                        </div>
+                        <div class="flex gap-3 text-right">
+                            <div>
+                                <div class="text-[6.5pt]">PESO (kg)</div>
+                                <div id="scale-lbl-weight" class="font-bold" style="font-size: 9pt;">0.105</div>
+                            </div>
+                            <div>
+                                <div class="text-[6.5pt]">$/kg</div>
+                                <div id="scale-lbl-unit-price" class="font-bold" style="font-size: 9pt;">123725.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end gap-2" style="margin-top: 1mm;">
+                        <div class="flex flex-col items-start min-w-0 flex-1">
+                            <div id="scale-lbl-plu" class="font-bold" style="font-size: 7pt;">PLU:00099</div>
+                            <svg id="scale-barcode-svg" viewBox="0 0 95 36" preserveAspectRatio="none" style="width: 100%; max-width: 31mm; height: 12mm; display: block;"></svg>
+                            <div id="scale-lbl-barcode-text" class="font-mono font-bold tracking-wide" style="font-size: 7.5pt;">2 000099 001054</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-bold" style="font-size: 7pt;">IMPORTE ($)</div>
+                            <div id="scale-lbl-total" class="font-black leading-none" style="font-size: 13.5pt;">12991.13</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 text-center">
+                Usa el tamaño de papel, márgenes, gap y modo de avance configurados en el botón flotante de <strong>Ajustes</strong> (abajo a la derecha).
+            </p>
+        </div>
+    </div>
+</div>
