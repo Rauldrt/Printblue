@@ -342,33 +342,34 @@ function renderScaleTicketToCanvas(ticket, config) {
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText(ticket.weightStr, pesoX, metaY + 15);
 
-    const pluY = metaY + 46;
-    const bits = encodeEan13Bits(ticket.code13);
-    const modulePx = 2;
-    const barcodeW = bits.length * modulePx;
-    const barcodeH = 74;
-    const barcodeY = pluY + 19;
-    const digitsY = barcodeY + barcodeH + 4;
-
+    const midY = metaY + 42;
     ctx.textAlign = 'left';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(`PLU:${ticket.plu}`, padSides, pluY);
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`PLU:${ticket.plu}`, padSides, midY + 12);
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('IMPORTE ($)', dotsWidth - padSides, midY);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(ticket.totalStr, dotsWidth - padSides, midY + 14, contentW * 0.65);
+
+    const bits = encodeEan13Bits(ticket.code13);
+    const modulePx = Math.max(1, Math.floor((contentW - 16) / bits.length));
+    const barcodeW = bits.length * modulePx;
+    const barcodeX = Math.round((dotsWidth - barcodeW) / 2);
+    const barcodeY = midY + 46;
+    const barcodeH = 96;
+    const digitsY = barcodeY + barcodeH + 4;
 
     for (let i = 0; i < bits.length; i++) {
         if (bits[i] === '1') {
-            ctx.fillRect(padSides + i * modulePx, barcodeY, modulePx, barcodeH);
+            ctx.fillRect(barcodeX + i * modulePx, barcodeY, modulePx, barcodeH);
         }
     }
 
-    ctx.font = 'bold 16px monospace';
-    ctx.fillText(ticket.barcodeText, padSides, digitsY, barcodeW + 14);
-
-    const maxImporteW = Math.max(110, dotsWidth - padSides * 2 - barcodeW - 10);
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('IMPORTE ($)', dotsWidth - padSides, barcodeY + 22);
-    ctx.font = 'bold 28px sans-serif';
-    ctx.fillText(ticket.totalStr, dotsWidth - padSides, barcodeY + 42, maxImporteW);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(ticket.barcodeText, dotsWidth / 2, digitsY, contentW);
 
     return canvas;
 }
