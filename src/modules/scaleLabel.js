@@ -306,8 +306,7 @@ function renderScaleTicketToCanvas(ticket, config) {
     }
     const dotsHeight = Math.round(config.heightMm * 8);
     const padSides = Math.round((config.paddingMm ?? 2.0) * 8);
-    const padTop = Math.round((config.paddingTopMm ?? config.paddingMm ?? 2.0) * 8);
-    const padBottom = Math.round((config.paddingBottomMm ?? config.paddingMm ?? 2.0) * 8);
+    const padTop = Math.min(Math.round((config.paddingTopMm ?? config.paddingMm ?? 2.0) * 8), 12);
     const contentW = dotsWidth - padSides * 2;
 
     const canvas = document.createElement('canvas');
@@ -319,40 +318,41 @@ function renderScaleTicketToCanvas(ticket, config) {
     ctx.fillRect(0, 0, dotsWidth, dotsHeight);
     ctx.fillStyle = '#000000';
 
-    ctx.font = 'bold 24px sans-serif';
+    ctx.font = 'bold 22px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(ticket.name.toUpperCase(), dotsWidth / 2, padTop, contentW);
 
-    const metaY = padTop + 32;
-    ctx.font = 'bold 14px sans-serif';
+    const metaY = padTop + 30;
+    ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('FECHA', padSides, metaY);
-    ctx.font = 'bold 19px sans-serif';
+    ctx.font = 'bold 18px sans-serif';
     ctx.fillText(ticket.dateStr, padSides, metaY + 15);
 
     ctx.textAlign = 'right';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.fillText('$/kg', dotsWidth - padSides, metaY);
-    ctx.font = 'bold 19px sans-serif';
+    ctx.font = 'bold 18px sans-serif';
     ctx.fillText(ticket.unitPriceStr, dotsWidth - padSides, metaY + 15);
 
-    const pesoX = dotsWidth - padSides - 110;
-    ctx.font = 'bold 14px sans-serif';
+    const pesoX = dotsWidth - padSides - 122;
+    ctx.font = 'bold 13px sans-serif';
     ctx.fillText('PESO (kg)', pesoX, metaY);
-    ctx.font = 'bold 19px sans-serif';
+    ctx.font = 'bold 18px sans-serif';
     ctx.fillText(ticket.weightStr, pesoX, metaY + 15);
 
-    const bottomY = dotsHeight - padBottom;
+    const pluY = metaY + 46;
     const bits = encodeEan13Bits(ticket.code13);
     const modulePx = 2;
     const barcodeW = bits.length * modulePx;
-    const barcodeH = Math.max(70, Math.min(110, dotsHeight - (metaY + 75) - padBottom - 24));
-    const barcodeY = bottomY - 22 - barcodeH;
+    const barcodeH = 74;
+    const barcodeY = pluY + 19;
+    const digitsY = barcodeY + barcodeH + 4;
 
     ctx.textAlign = 'left';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(`PLU:${ticket.plu}`, padSides, barcodeY - 18);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`PLU:${ticket.plu}`, padSides, pluY);
 
     for (let i = 0; i < bits.length; i++) {
         if (bits[i] === '1') {
@@ -360,14 +360,15 @@ function renderScaleTicketToCanvas(ticket, config) {
         }
     }
 
-    ctx.font = 'bold 17px monospace';
-    ctx.fillText(ticket.barcodeText, padSides, barcodeY + barcodeH + 4, barcodeW + 10);
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(ticket.barcodeText, padSides, digitsY, barcodeW + 14);
 
+    const maxImporteW = Math.max(110, dotsWidth - padSides * 2 - barcodeW - 10);
     ctx.textAlign = 'right';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('IMPORTE ($)', dotsWidth - padSides, bottomY - 58);
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(ticket.totalStr, dotsWidth - padSides, bottomY - 38, Math.max(110, dotsWidth - padSides * 2 - barcodeW - 8));
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('IMPORTE ($)', dotsWidth - padSides, barcodeY + 22);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(ticket.totalStr, dotsWidth - padSides, barcodeY + 42, maxImporteW);
 
     return canvas;
 }
