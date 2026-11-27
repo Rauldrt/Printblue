@@ -145,8 +145,33 @@ window.deleteSelectedItems = deleteSelectedItems;
 window.setQtyForSelectedItems = setQtyForSelectedItems;
 window.connectBluetoothPrinter = connectBluetoothPrinter;
 window.connectSerialPrinter = connectSerialPrinter;
-window.openHelpModal = () => document.getElementById('help-modal')?.classList.remove('hidden');
+window.openHelpModal = () => {
+    document.getElementById('help-modal')?.classList.remove('hidden');
+    if (window.switchHelpTab) window.switchHelpTab('guide');
+};
 window.closeHelpModal = () => document.getElementById('help-modal')?.classList.add('hidden');
+window.switchHelpTab = (tab) => {
+    const guideContent = document.getElementById('help-content-guide');
+    const driversContent = document.getElementById('help-content-drivers');
+    const guideBtn = document.getElementById('help-tab-btn-guide');
+    const driversBtn = document.getElementById('help-tab-btn-drivers');
+
+    if (tab === 'drivers') {
+        guideContent?.classList.add('hidden');
+        driversContent?.classList.remove('hidden');
+        guideBtn?.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        guideBtn?.classList.add('bg-slate-100', 'text-slate-600', 'border-transparent');
+        driversBtn?.classList.remove('bg-slate-100', 'text-slate-600', 'border-transparent');
+        driversBtn?.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+    } else {
+        driversContent?.classList.add('hidden');
+        guideContent?.classList.remove('hidden');
+        driversBtn?.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        driversBtn?.classList.add('bg-slate-100', 'text-slate-600', 'border-transparent');
+        guideBtn?.classList.remove('bg-slate-100', 'text-slate-600', 'border-transparent');
+        guideBtn?.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+    }
+};
 window.openDriveModal = openDriveModal;
 window.closeDriveModal = () => document.getElementById('drive-modal')?.classList.add('hidden');
 window.updateMappingPreview = updateMappingPreview;
